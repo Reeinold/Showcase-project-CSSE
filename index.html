@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Showcase Project — School of Computer Science Software Engineering</title>
+<meta name="description" content="Jelajahi karya mahasiswa Software Engineering BINUS University berdasarkan tag project.">
+<script>
+  /* Terapkan tema sebelum render pertama: localStorage, fallback prefers-color-scheme */
+  (function () {
+    var stored = null;
+    try { stored = localStorage.getItem("csse-theme"); } catch (e) {}
+    var theme = stored || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    document.documentElement.dataset.theme = theme;
+    document.documentElement.style.colorScheme = theme;
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sour+Gummy:wght@500;600;700&family=Reem+Kufi:wght@500;600&family=Trispace:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<link rel="icon" href="assets/figma/logo-binus.png">
+</head>
+<body>
+
+<!-- ===== Header (Publik · Terang/Gelap, frame 21:136 / 21:148) ===== -->
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="#" data-nav="home" aria-label="Showcase Project — beranda">
+      <img class="brand-logo" src="assets/figma/logo-binus.png" alt="BINUS University" width="153" height="91">
+      <span class="brand-divider" aria-hidden="true"></span>
+      <span class="brand-text">
+        <span class="brand-school">School of Computer science software Engineering</span>
+        <span class="brand-title">Showcase project</span>
+      </span>
+    </a>
+
+    <div class="topbar-actions">
+      <div class="menu-wrap">
+        <button class="pill pill-outline" id="menuBtn" aria-haspopup="true" aria-expanded="false">
+          <span id="menuBtnLabel">Menu Publik</span><span class="caret" aria-hidden="true">▾</span>
+        </button>
+        <nav class="dropdown" id="roleMenu" aria-label="Menu pengguna" hidden>
+          <!-- diisi JS sesuai peran: Publik / Mahasiswa / Admin -->
+          <div class="dropdown-user" id="dropdownUser"></div>
+          <div id="dropdownLinks"></div>
+        </nav>
+      </div>
+
+      <button class="pill pill-theme" id="themeToggle" aria-label="Ganti tema">
+        <img class="icon-moon" src="assets/figma/icon-moon.svg" alt="" width="16" height="16">
+        <span id="themeToggleLabel">Tema gelap</span>
+      </button>
+
+      <span class="auth-guest">
+        <button class="link-btn" data-nav="login">Masuk</button>
+        <button class="btn btn-primary btn-sm" data-nav="register">Daftar</button>
+      </span>
+      <span class="auth-user" hidden>
+        <span class="user-chip-wrap"><img class="user-avatar" id="userAvatar" alt="" hidden><span class="user-chip"><strong id="userChipName">Nadia Putri</strong><small id="userChipRole">Mahasiswa</small></span></span>
+        <button class="link-btn link-danger" id="logoutBtn">Keluar</button>
+      </span>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- ===== 01 · Dashboard project / Publik: Jelajahi project ===== -->
+  <section class="view" data-view="home">
+    <div class="page">
+      <p class="eyebrow">Showcase Mahasiswa</p>
+      <h1>Jelajahi project</h1>
+      <p class="lead">Temukan karya mahasiswa Software Engineering berdasarkan tag project.</p>
+
+      <div class="filter-bar">
+        <div class="filter-tags" role="group" aria-label="Filter berdasarkan tag">
+          <span class="filter-label">Filter tag</span>
+          <button class="chip chip-active" data-filter="Semua">Semua</button>
+          <button class="chip" data-filter="Web App">Web App</button>
+          <button class="chip" data-filter="Mobile">Mobile</button>
+          <button class="chip" data-filter="Data">Data</button>
+        </div>
+        <span class="filter-count" id="projectCount">3 project</span>
+      </div>
+
+      <div class="cards" id="projectCards"><!-- diisi JS dari data project --></div>
+
+      <div class="cta-banner">
+        <p><strong>Punya project kampus?</strong> Bagikan karyamu di Showcase.</p>
+        <button class="link-arrow" data-nav="register">Buat akun →</button>
+      </div>
+    </div>
+    <div class="ornament-triangles" aria-hidden="true">
+      <img src="assets/figma/ornament-triangle-filled.svg" alt=""><img src="assets/figma/ornament-triangle-outline.svg" alt="">
+      <img src="assets/figma/ornament-triangle-filled.svg" alt=""><img src="assets/figma/ornament-triangle-outline.svg" alt="">
+      <img src="assets/figma/ornament-triangle-filled.svg" alt=""><img src="assets/figma/ornament-triangle-outline.svg" alt="">
+      <img src="assets/figma/ornament-triangle-filled.svg" alt=""><img src="assets/figma/ornament-triangle-outline.svg" alt="">
+      <img src="assets/figma/ornament-triangle-filled.svg" alt=""><img src="assets/figma/ornament-triangle-outline.svg" alt="">
+    </div>
+  </section>
+
+  <!-- ===== 02 · Detail project ===== -->
+  <section class="view" data-view="detail" hidden>
+    <div class="page" id="detailContent"><!-- diisi JS --></div>
+  </section>
+
+  <!-- ===== 03 · Profil mahasiswa ===== -->
+  <section class="view" data-view="profile" hidden>
+    <div class="page" id="profileContent"><!-- diisi JS --></div>
+  </section>
+
+  <!-- ===== Login (Desktop - Login) ===== -->
+  <section class="view" data-view="login" hidden>
+    <div class="login-wrap">
+      <img class="login-pattern" src="assets/figma/ornament-login-pattern.svg" alt="" aria-hidden="true">
+      <div class="login-card">
+        <h1 class="login-title">login</h1>
+        <form id="loginForm" novalidate>
+          <label class="field-label" for="loginEmail">Please Input your email</label>
+          <input class="field-input" id="loginEmail" type="email" name="email" placeholder="nama@binus.ac.id" autocomplete="email" required>
+          <label class="field-label" for="loginPassword">Password</label>
+          <div class="password-wrap">
+            <input class="field-input" id="loginPassword" type="password" name="password" placeholder="Kata sandi" autocomplete="current-password" required>
+            <button type="button" class="eye-btn" id="toggleLoginPassword" aria-label="Tampilkan kata sandi" aria-pressed="false">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+          <div class="login-row">
+            <a href="#" class="signup-hint" data-nav="register">Are you new here? Sign up</a>
+            <a href="#" class="forgot-link" id="forgotLink">Forgot password?</a>
+          </div>
+          <p class="form-msg" id="loginMsg" role="status"></p>
+          <button class="btn btn-primary btn-block" type="submit">Masuk</button>
+          <div class="auth-divider" aria-hidden="true"><span>atau</span></div>
+          <button type="button" class="btn btn-google btn-block" id="googleLoginBtn">
+            <span class="google-g" aria-hidden="true">G</span> Masuk dengan Google
+          </button>
+          <div class="demo-accounts" id="demoAccounts"></div>
+        </form>
+      </div>
+      <button class="btn btn-ghost back-btn" data-nav="home">Back</button>
+    </div>
+  </section>
+
+  <!-- ===== 04 · Registrasi ===== -->
+  <section class="view" data-view="register" hidden>
+    <div class="page two-col">
+      <div class="form-panel">
+        <p class="eyebrow">Akun Mahasiswa</p>
+        <h1>Buat akun</h1>
+        <p class="lead">Daftar untuk mempublikasikan karya dan melihat status pengajuan project.</p>
+        <form id="registerForm" novalidate>
+          <label class="field-label" for="regName">Nama lengkap</label>
+          <input class="field-input" id="regName" name="nama" placeholder="Contoh: Nadia Putri" autocomplete="name" required>
+          <label class="field-label" for="regEmail">Email kampus</label>
+          <input class="field-input" id="regEmail" name="email" type="email" placeholder="nama@binus.ac.id" autocomplete="email" required>
+          <label class="field-label" for="regPassword">Kata sandi</label>
+          <input class="field-input" id="regPassword" name="password" type="password" placeholder="Minimal 8 karakter" autocomplete="new-password" required>
+          <label class="field-label" for="regPassword2">Ulangi kata sandi</label>
+          <input class="field-input" id="regPassword2" name="password2" type="password" placeholder="Ketik ulang kata sandi" autocomplete="new-password" required>
+          <p class="field-note">Data akun digunakan untuk registrasi dan verifikasi mahasiswa.</p>
+          <p class="form-msg" id="registerMsg" role="status"></p>
+          <div class="auth-divider" aria-hidden="true"><span>atau</span></div>
+          <button type="button" class="btn btn-google btn-block" id="googleRegisterBtn">
+            <span class="google-g" aria-hidden="true">G</span> Daftar dengan Google
+          </button>
+          <div class="form-actions">
+            <a href="#" class="link-arrow" data-nav="login">Sudah punya akun? Masuk</a>
+            <button class="btn btn-primary" type="submit">Lanjut ke verifikasi →</button>
+          </div>
+        </form>
+        <button class="btn btn-ghost" data-nav="home">← Showcase</button>
+      </div>
+      <aside class="side-panel">
+        <p class="eyebrow">Dari akun ke showcase</p>
+        <h2>Dua langkah sebelum kamu bisa mengirim project.</h2>
+        <ol class="steps">
+          <li>Isi nama, email kampus, dan kata sandi.</li>
+          <li>Cek NIM, umur, angkatan, dan semester.</li>
+        </ol>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ===== 05 · Verifikasi mahasiswa ===== -->
+  <section class="view" data-view="verify" hidden>
+    <div class="page two-col">
+      <div class="form-panel">
+        <p class="eyebrow">Verifikasi Mahasiswa</p>
+        <h1>Verifikasi mahasiswa</h1>
+        <p class="lead">Periksa data mahasiswa sebelum melanjutkan ke dashboard.</p>
+        <form id="verifyForm" novalidate>
+          <label class="field-label" for="nimInput">NIM</label>
+          <input class="field-input" id="nimInput" name="nim" inputmode="numeric" placeholder="Contoh: 2701234567" required>
+          <p class="field-note">Contoh: NIM berawalan 270 dibaca sebagai angkatan 27.</p>
+          <label class="field-label" for="ageInput">Umur</label>
+          <input class="field-input" id="ageInput" name="umur" placeholder="18 tahun" required>
+          <div class="field-grid">
+            <div>
+              <label class="field-label" for="cohortInput">Angkatan</label>
+              <input class="field-input" id="cohortInput" name="angkatan" placeholder="27" readonly>
+            </div>
+            <div>
+              <label class="field-label" for="semesterInput">Semester</label>
+              <input class="field-input" id="semesterInput" name="semester" placeholder="5">
+            </div>
+          </div>
+          <label class="field-label" for="regDateInput">Tanggal daftar</label>
+          <input class="field-input" id="regDateInput" name="tanggal" value="8 September 2027" readonly>
+          <p class="field-note">Tanggal daftar dicatat otomatis saat langkah ini dikirim.</p>
+          <p class="form-msg" id="verifyMsg" role="status"></p>
+          <div class="form-actions">
+            <button class="btn btn-ghost" type="button" data-nav="register">Kembali</button>
+            <button class="btn btn-primary" type="submit">Simpan verifikasi →</button>
+          </div>
+        </form>
+        <button class="btn btn-ghost" data-nav="register">← Registrasi</button>
+      </div>
+      <aside class="side-panel">
+        <p class="eyebrow">Contoh data</p>
+        <h2>Cara baca NIM</h2>
+        <p>Dua digit pertama NIM digunakan untuk membaca angkatan, bukan umur.</p>
+        <div class="nim-example"><strong>2701234567 → Angkatan 27</strong></div>
+        <h3>Awalan 270 dibaca sebagai kode angkatan 27.</h3>
+        <h3>Angkatan + kalender akademik</h3>
+        <p>Semester mengikuti periode akademik aktif, bukan urutan digit NIM.</p>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ===== 06 · Submit project ===== -->
+  <section class="view" data-view="submit" hidden>
+    <div class="page two-col">
+      <div class="form-panel">
+        <p class="eyebrow">Ruang Mahasiswa</p>
+        <h1>Submit project</h1>
+        <p class="lead">Masukkan informasi karya yang akan ditinjau sebelum dipublikasikan.</p>
+        <form id="submitForm" novalidate>
+          <label class="field-label" for="subName">Nama project *</label>
+          <input class="field-input" id="subName" name="nama" placeholder="Contoh: LabSlot" required>
+          <div class="field-grid">
+            <div>
+              <label class="field-label" for="subCategory">Kategori *</label>
+              <select class="field-input" id="subCategory" name="kategori" required>
+                <option value="">Pilih kategori</option><option>Web App</option><option>Mobile</option><option>Data</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label" for="subTag">Tag</label>
+              <input class="field-input" id="subTag" name="tag" placeholder="Contoh: Web App, Reservasi, Kampus">
+            </div>
+          </div>
+          <label class="field-label" for="subDesc">Detail project *</label>
+          <textarea class="field-input" id="subDesc" name="detail" rows="4" placeholder="Jelaskan masalah, solusi, fitur utama, dan kontribusi tim." required></textarea>
+          <label class="field-label" for="subDemo">Link demo project *</label>
+          <input class="field-input" id="subDemo" name="demo" type="url" placeholder="https://…" required>
+          <label class="field-label" for="subRepo">Link repositori</label>
+          <input class="field-input" id="subRepo" name="repo" type="url" placeholder="https://github.com/…">
+          <label class="field-label" for="subVideo">Link video YouTube</label>
+          <input class="field-input" id="subVideo" name="video" type="url" placeholder="https://youtube.com/…">
+          <label class="field-label" for="subExtra">Link tambahan</label>
+          <input class="field-input" id="subExtra" name="tambahan" type="url" placeholder="Dokumentasi atau portofolio">
+          <p class="field-note">* Wajib diisi</p>
+          <p class="form-msg" id="submitMsg" role="status"></p>
+          <div class="form-actions">
+            <button class="btn btn-ghost" type="button" data-nav="myprojects">Batal</button>
+            <button class="btn btn-primary" type="submit">Kirim untuk ditinjau →</button>
+          </div>
+        </form>
+      </div>
+      <aside class="side-panel">
+        <p class="eyebrow">Sebelum dikirim</p>
+        <h2>Checklist project</h2>
+        <p>Admin akan meninjau kelengkapan konten dan akses ke tautan.</p>
+        <ul class="checklist">
+          <li>Pastikan demo dan video bisa dibuka oleh reviewer.</li>
+          <li>Sebutkan manfaat dan peran kamu di project.</li>
+          <li>Lihat status pengajuan dari Project saya.</li>
+        </ul>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ===== 07 · Dashboard mahasiswa ===== -->
+  <section class="view" data-view="myprojects" hidden>
+    <div class="page">
+      <p class="eyebrow">Ruang Mahasiswa</p>
+      <div class="page-head">
+        <div><h1>Project saya</h1><p class="lead">Halo, <span id="mhsGreetingName">Nadia</span>. Pantau project yang sudah kamu kirim ke Showcase.</p></div>
+        <button class="btn btn-primary" data-nav="submit">+ Submit project</button>
+      </div>
+      <div class="stats" id="mhsStats"><!-- diisi JS --></div>
+      <h2 class="section-title">Riwayat pengajuan</h2>
+      <div class="table-wrap"><table class="data-table" id="mhsTable">
+        <thead><tr><th>Project</th><th>Kategori</th><th>Tanggal dikirim</th><th>Status</th><th>Aksi</th></tr></thead>
+        <tbody><!-- diisi JS --></tbody>
+      </table></div>
+    </div>
+  </section>
+
+  <!-- ===== 08 · Dashboard admin + Moderasi ===== -->
+  <section class="view" data-view="admin" hidden>
+    <div class="page">
+      <p class="eyebrow">Admin</p>
+      <div class="page-head">
+        <div><h1>Dashboard admin</h1><p class="lead">Tinjau setiap pengajuan sebelum dipublikasikan di Showcase.</p></div>
+        <button class="btn btn-ghost" data-nav="home">Lihat showcase ↗</button>
+      </div>
+      <h2 class="section-title">Daftar pengajuan <small id="adminCount">3 pengajuan</small></h2>
+      <div class="table-wrap"><table class="data-table" id="adminTable">
+        <thead><tr><th>Project</th><th>Pengirim</th><th>Tanggal dikirim</th><th>Status</th><th>Aksi</th></tr></thead>
+        <tbody><!-- diisi JS --></tbody>
+      </table></div>
+      <div class="review-panel" id="reviewPanel"><!-- diisi JS: Moderasi · LabSlot / StudioMap / CampusLoop --></div>
+    </div>
+  </section>
+</main>
+
+<!-- ===== Footer ===== -->
+<footer class="footer">
+  <img class="footer-circuit" src="assets/figma/ornament-circuit.svg" alt="" aria-hidden="true" onerror="this.remove()">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <strong class="footer-brand-name">Showcase Project</strong>
+      <p id="footerTagline">Jelajahi karya Software Engineering yang sudah terbit.</p>
+    </div>
+    <nav class="footer-col" aria-label="Eksplorasi">
+      <span class="footer-col-title" id="footerCol1Title">Eksplorasi</span>
+      <span id="footerCol1Links"></span>
+    </nav>
+    <nav class="footer-col" aria-label="Informasi">
+      <span class="footer-col-title" id="footerCol2Title">Informasi</span>
+      <span id="footerCol2Links"></span>
+    </nav>
+  </div>
+  <div class="footer-bottom">
+    <span>BINUS University&nbsp;&nbsp;/&nbsp;&nbsp;School of Computer Science</span>
+    <span id="footerAccess">Akses publik</span>
+  </div>
+  <img class="footer-flourish footer-flourish-left" src="assets/figma/ornament-flourish.svg" alt="" aria-hidden="true">
+  <img class="footer-flourish footer-flourish-right" src="assets/figma/ornament-flourish.svg" alt="" aria-hidden="true">
+</footer>
+
+<!-- ===== Konfirmasi keluar (frame 21:161 / 21:162) ===== -->
+<div class="modal-backdrop" id="logoutModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="logoutTitle">
+    <h2 id="logoutTitle">Keluar dari Showcase?</h2>
+    <p>Kamu akan kembali sebagai pengunjung publik. Project yang sudah terbit tetap tampil di galeri.</p>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="logoutCancel">Batal</button>
+      <button class="btn btn-danger" id="logoutConfirm">Keluar</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
