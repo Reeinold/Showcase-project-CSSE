@@ -36,16 +36,8 @@
     </a>
 
     <div class="topbar-actions">
-      <div class="menu-wrap">
-        <button class="pill pill-outline" id="menuBtn" aria-haspopup="true" aria-expanded="false">
-          <span id="menuBtnLabel">Menu Publik</span><span class="caret" aria-hidden="true">▾</span>
-        </button>
-        <nav class="dropdown" id="roleMenu" aria-label="Menu pengguna" hidden>
-          <!-- diisi JS sesuai peran: Publik / Mahasiswa / Admin -->
-          <div class="dropdown-user" id="dropdownUser"></div>
-          <div id="dropdownLinks"></div>
-        </nav>
-      </div>
+      <!-- Navigasi langsung per status login (guest / mahasiswa / admin), diisi JS -->
+      <nav class="role-nav" id="roleNav" aria-label="Navigasi utama"></nav>
 
       <button class="pill pill-theme" id="themeToggle" aria-label="Ganti tema">
         <img class="icon-moon" src="assets/figma/icon-moon.svg" alt="" width="16" height="16">

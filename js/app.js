@@ -34,7 +34,7 @@ const SUBMISSIONS = [
 ];
 
 const FOOTERS = {
-  publik:{ tagline:"Jelajahi karya Software Engineering yang sudah terbit.", access:"Akses publik",
+  publik:{ tagline:"Jelajahi karya Software Engineering yang sudah terbit.", access:"Guest",
     c1t:"Eksplorasi", c1:[["Jelajahi","home"],["Masuk","login"],["Daftar","register"]],
     c2t:"Informasi", c2:[["Tentang showcase","home"],["Privasi","home"]] },
   mahasiswa:{ tagline:"Kirim karya dan pantau status pengajuan dari satu tempat.", access:"Akses akun mahasiswa",
@@ -45,14 +45,15 @@ const FOOTERS = {
     c2t:"Dukungan", c2:[["Panduan moderasi","admin"],["Bantuan admin","admin"]] },
 };
 
-/* Isi menu persis frame Menu Publik/Mahasiswa/Admin (23:827, 23:1282, 23:1737) */
-const MENUS = {
-  publik:[["Jelajahi","home"],["Masuk","login"],["Daftar","register"]],
+/* Navigasi header langsung per status login. Status publik tampil sebagai guest;
+   tidak ada lagi dropdown menu skenario Publik/Mahasiswa/Admin. */
+const NAV_LINKS = {
+  publik:[["Jelajahi","home"]],
   mahasiswa:[["Jelajahi","home"],["Project saya","myprojects"],["Submit project","submit"],["Profil","profile"]],
-  admin:[["Dashboard","admin"],["Antrean moderasi","admin"]],
+  admin:[["Jelajahi","home"],["Dashboard admin","admin"]],
 };
 
-const state = { role:"publik", user:null, filter:"Semua", selectedReview:0, reviewOpen:true, pendingName:"" };
+const state = { role:"publik", user:null, filter:"Semua", selectedReview:0, reviewOpen:true, pendingName:"", currentView:"home" };
 const $ = (s, r=document) => r.querySelector(s);
 const $$ = (s, r=document) => [...r.querySelectorAll(s)];
 
@@ -84,9 +85,14 @@ window.matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", e
 const GUARDS = { myprojects:["mahasiswa","admin"], submit:["mahasiswa","admin"], admin:["admin"] };
 function showView(name){
   if (GUARDS[name] && !GUARDS[name].includes(state.role)) { showView("login"); return; }
-  $$(".view").forEach(v => v.hidden = v.dataset.view !== name);
+  state.currentView = name;
+  $$(".view").forEach(v => {
+    const active = v.dataset.view === name;
+    v.hidden = !active;
+    if (active) { v.classList.remove("view-enter"); void v.offsetWidth; v.classList.add("view-enter"); }
+  });
+  $$("#roleNav [data-nav]").forEach(a => a.classList.toggle("nav-active", a.dataset.nav === name));
   window.scrollTo({top:0});
-  closeMenu();
 }
 document.addEventListener("click", e => {
   const t = e.target.closest("[data-nav]");
@@ -99,7 +105,8 @@ function setRole(role, user){
   document.documentElement.dataset.role = role;
   $(".auth-guest").hidden = role !== "publik";
   $(".auth-user").hidden = role === "publik";
-  $("#menuBtnLabel").textContent = role === "publik" ? "Menu Publik" : role === "mahasiswa" ? "Menu Mahasiswa" : "Menu Admin";
+  $("#roleNav").innerHTML = NAV_LINKS[role].map(([label,view]) =>
+    `<button type="button" data-nav="${view}">${label}</button>`).join("");
   if (user) {
     $("#userChipName").textContent = user.name;
     $("#userChipRole").textContent = user.roleLabel || (role === "admin" ? "Moderator" : "Mahasiswa");
@@ -107,15 +114,8 @@ function setRole(role, user){
     if (user.avatarUrl) { avatar.src = user.avatarUrl; avatar.hidden = false; } else { avatar.hidden = true; avatar.removeAttribute("src"); }
     $("#mhsGreetingName").textContent = user.name.split(" ")[0];
   }
-  const roleTitle = role === "publik" ? "Publik" : role === "mahasiswa" ? "Mahasiswa" : "Admin";
-  $("#dropdownUser").innerHTML =
-    `<div class="dropdown-head"><strong>${roleTitle}</strong><button type="button" id="menuClose">Tutup</button></div>` +
-    (user ? `<div class="who">${user.name} · ${user.roleLabel || ""}</div>` : "");
-  $("#menuClose")?.addEventListener("click", closeMenu);
-  $("#dropdownLinks").innerHTML = MENUS[role].map(([label,view]) =>
-    `<a href="#" data-nav="${view}">${label}</a>`).join("") +
-    (role !== "publik" ? `<button type="button" id="menuLogout">Keluar</button>` : "");
-  $("#menuLogout")?.addEventListener("click", openLogout);
+  /* Tandai ulang tautan aktif setelah navigasi diganti */
+  $$("#roleNav [data-nav]").forEach(a => a.classList.toggle("nav-active", a.dataset.nav === state.currentView));
   const f = FOOTERS[role];
   $("#footerTagline").textContent = f.tagline;
   $("#footerAccess").textContent = f.access;
@@ -124,15 +124,7 @@ function setRole(role, user){
   $("#footerCol1Links").innerHTML = f.c1.map(([l,v]) => `<a href="#" data-nav="${v}">${l}</a>`).join("");
   $("#footerCol2Links").innerHTML = f.c2.map(([l,v]) => `<a href="#" data-nav="${v}">${l}</a>`).join("");
 }
-const menuBtn = $("#menuBtn"), roleMenu = $("#roleMenu");
-function closeMenu(){ roleMenu.hidden = true; menuBtn.setAttribute("aria-expanded","false"); }
-menuBtn.addEventListener("click", e => {
-  e.stopPropagation();
-  roleMenu.hidden = !roleMenu.hidden;
-  menuBtn.setAttribute("aria-expanded", String(!roleMenu.hidden));
-});
-document.addEventListener("click", e => { if (!roleMenu.hidden && !e.target.closest(".menu-wrap")) closeMenu(); });
-document.addEventListener("keydown", e => { if (e.key === "Escape") { closeMenu(); closeLogout(); } });
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeLogout(); });
 
 /* ---------- Kartu project + filter ---------- */
 function previewHTML(p){
@@ -386,5 +378,7 @@ const restored = window.CSSEAuth?.restoreSession();
 if (restored) setRole(restored.role, restored); else setRole("publik", null);
 renderCards(); renderStudent(); renderAdmin();
 showView("home");
+/* Aktifkan transisi warna tema setelah render pertama agar tidak menganimasikan load awal */
+requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.add("theme-ready")));
 /* Callback OAuth Google/Supabase: sesi baru → langsung masuk sesuai role profil. */
 window.CSSEAuth?.onSupabaseSession(user => loginWithUser(user));
