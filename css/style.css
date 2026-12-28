@@ -191,7 +191,7 @@ textarea.field-input{resize:vertical}
 .review-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
 
 /* Footer */
-.footer{background:var(--footer-blue);color:var(--footer-text);position:relative;overflow:hidden;margin-top:auto}
+.footer{background:var(--footer-blue);color:var(--footer-text);position:relative;overflow-x:clip;margin-top:auto}
 .footer-inner{max-width:1236px;margin:0 auto;padding:28px 26px 18px;display:grid;grid-template-columns:1.6fr 1fr 1fr;gap:24px;position:relative;z-index:2}
 .footer-brand-name{font-family:"Sour Gummy",sans-serif;font-size:21px}
 .footer-brand p{color:var(--footer-text);opacity:.85;font-size:13.5px;max-width:330px}
@@ -204,7 +204,7 @@ textarea.field-input{resize:vertical}
 .footer-flourish{position:absolute;bottom:0;height:120px;width:auto;opacity:.95;pointer-events:none;z-index:1}
 .footer-flourish-left{left:-10px}
 .footer-flourish-right{right:-10px;transform:scaleX(-1)}
-.footer-circuit{position:absolute;top:-6px;left:50%;transform:translateX(-50%);width:min(530px,60%);opacity:.9;pointer-events:none}
+.footer-circuit{position:absolute;top:-27px;left:50%;transform:translateX(-50%);width:min(530px,60%);opacity:.9;pointer-events:none}
 .ornament-triangles{position:absolute;right:20px;top:130px;display:grid;grid-template-columns:38px 38px;gap:14px 10px;pointer-events:none}
 .ornament-triangles img{width:38px;height:auto}
 .login-pattern{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(640px,120%);opacity:.14;pointer-events:none}
