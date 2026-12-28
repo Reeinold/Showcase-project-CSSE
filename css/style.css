@@ -169,6 +169,9 @@ textarea.field-input{resize:vertical}
 .auth-divider::before,.auth-divider::after{content:"";flex:1;height:1px;background:var(--border)}
 .btn-google{background:var(--surface);border:1.5px solid var(--border);color:var(--ink)}
 .btn-google:hover{background:var(--soft)}
+/* Mode gelap: tombol Google berlatar putih seperti grafis Sign in with Google di Figma */
+html[data-theme="dark"] .btn-google{background:#f4f8fd;border-color:#f4f8fd;color:#102947}
+html[data-theme="dark"] .btn-google:hover{background:#d3e7fa}
 .google-g{font-weight:700;font-size:17px;color:#4285f4;line-height:1}
 .demo-accounts{margin-top:16px;background:var(--soft);border:1px dashed var(--border);border-radius:12px;padding:12px 14px;font-size:13px}
 .demo-accounts strong{display:block;margin-bottom:6px}
