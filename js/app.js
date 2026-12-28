@@ -105,14 +105,16 @@ function setRole(role, user){
   document.documentElement.dataset.role = role;
   $(".auth-guest").hidden = role !== "publik";
   $(".auth-user").hidden = role === "publik";
-  $("#roleNav").innerHTML = NAV_LINKS[role].map(([label,view]) =>
+  const nav = $("#roleNav");
+  if (nav) nav.innerHTML = NAV_LINKS[role].map(([label,view]) =>
     `<button type="button" data-nav="${view}">${label}</button>`).join("");
   if (user) {
     $("#userChipName").textContent = user.name;
     $("#userChipRole").textContent = user.roleLabel || (role === "admin" ? "Moderator" : "Mahasiswa");
     const avatar = $("#userAvatar");
     if (user.avatarUrl) { avatar.src = user.avatarUrl; avatar.hidden = false; } else { avatar.hidden = true; avatar.removeAttribute("src"); }
-    $("#mhsGreetingName").textContent = user.name.split(" ")[0];
+    const greeting = $("#mhsGreetingName");
+    if (greeting) greeting.textContent = user.name.split(" ")[0];
   }
   /* Tandai ulang tautan aktif setelah navigasi diganti */
   $$("#roleNav [data-nav]").forEach(a => a.classList.toggle("nav-active", a.dataset.nav === state.currentView));
