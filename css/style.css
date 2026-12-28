@@ -33,16 +33,17 @@ html[data-theme="dark"]{
 html{scroll-behavior:smooth}
 body{margin:0;font-family:"Inter",system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.45}
 /* Transisi warna tema yang halus, aktif setelah render pertama (class dari app.js) */
-html.theme-ready body,html.theme-ready .topbar,html.theme-ready .pill,html.theme-ready .btn,html.theme-ready .card,html.theme-ready .form-panel,html.theme-ready .side-panel,html.theme-ready .table-wrap,html.theme-ready .stat,html.theme-ready .footer,html.theme-ready .modal,html.theme-ready .field-input,html.theme-ready .filter-bar,html.theme-ready .preview-mock,html.theme-ready .role-nav button{transition:background-color .35s ease,border-color .35s ease,color .35s ease}
-html.theme-ready .field-input,html.theme-ready .btn,html.theme-ready .pill,html.theme-ready .chip{transition:background-color .25s ease,border-color .25s ease,color .25s ease,filter .2s ease,transform .15s ease}
+/* Transisi tema SERAGAM untuk semua elemen — daftar sebagian membuat tampilan belang
+   karena elemen di luar daftar berganti warna seketika sementara yang lain tertinggal. */
+html.theme-ready *,html.theme-ready *::before,html.theme-ready *::after{transition:background-color .3s ease,border-color .3s ease,color .3s ease,fill .3s ease,stroke .3s ease}
+html.theme-ready .field-input,html.theme-ready .btn,html.theme-ready .pill,html.theme-ready .chip,html.theme-ready .card{transition:background-color .3s ease,border-color .3s ease,color .3s ease,filter .2s ease,transform .2s ease,box-shadow .25s ease}
 .btn:active,.pill:active,.chip:active{transform:scale(.97)}
 /* Masuk antar-view: fade + geser halus */
-.view-enter{animation:viewIn .32s ease both}
-@keyframes viewIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.view-enter{animation:viewIn .28s ease both}
+@keyframes viewIn{from{opacity:0}to{opacity:1}}
 /* Kartu project terangkat lembut saat hover */
 .card{transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease}
 .card:hover{transform:translateY(-3px);box-shadow:var(--shadow);border-color:var(--blue)}
-html.theme-ready .card{transition:background-color .35s ease,border-color .25s ease,color .35s ease,transform .25s ease,box-shadow .25s ease}
 button{font:inherit;cursor:pointer;background:none;border:none;color:inherit}
 a{color:var(--blue)}
 h1{font-family:"Sour Gummy","Inter",sans-serif;font-size:clamp(34px,4.5vw,48px);line-height:1.05;margin:4px 0 8px}

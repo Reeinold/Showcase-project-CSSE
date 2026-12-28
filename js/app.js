@@ -92,7 +92,12 @@ function showView(name){
     if (active) { v.classList.remove("view-enter"); void v.offsetWidth; v.classList.add("view-enter"); }
   });
   $$("#roleNav [data-nav]").forEach(a => a.classList.toggle("nav-active", a.dataset.nav === name));
-  window.scrollTo({top:0});
+  /* Reset scroll SEMENTARA tanpa animasi smooth (html di-set smooth secara global):
+     scrollTo biasa akan menganimasikan guliran bersamaan dengan pergantian view = glitch. */
+  const rootEl = document.documentElement, prevBehavior = rootEl.style.scrollBehavior;
+  rootEl.style.scrollBehavior = "auto";
+  window.scrollTo(0, 0);
+  rootEl.style.scrollBehavior = prevBehavior;
 }
 document.addEventListener("click", e => {
   const t = e.target.closest("[data-nav]");
