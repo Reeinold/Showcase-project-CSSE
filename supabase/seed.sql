@@ -47,7 +47,7 @@ join (
      '[]'::jsonb,
      false, 'Menunggu review', null),
     ('StudioMap', 'studiomap', 'Mobile',
-     'Peta studio dan ruang praktik di kampus.',
+     'Peta ruang studio dan akses fasilitas kampus.',
      array['Mobile'],
      '[]'::jsonb,
      false, 'Perlu revisi', null)

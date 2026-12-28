@@ -28,7 +28,7 @@ const SUBMISSIONS = [
   { project:"LabSlot", creator:"Nadia Putri", category:"Web App", date:"20 Nov 2027", status:"Menunggu review",
     desc:"Reservasi sesi praktikum laboratorium kampus." },
   { project:"StudioMap", creator:"Nadia Putri", category:"Mobile", date:"19 Nov 2027", status:"Perlu revisi",
-    desc:"Peta studio dan ruang praktik di kampus." },
+    desc:"Peta ruang studio dan akses fasilitas kampus." },
   { project:"CampusLoop", creator:"Nadia Putri", category:"Web App", date:"17 Nov 2027", status:"Terbit",
     desc:"Reservasi ruang belajar kampus tanpa antre." },
 ];
@@ -45,13 +45,14 @@ const FOOTERS = {
     c2t:"Dukungan", c2:[["Panduan moderasi","admin"],["Bantuan admin","admin"]] },
 };
 
+/* Isi menu persis frame Menu Publik/Mahasiswa/Admin (23:827, 23:1282, 23:1737) */
 const MENUS = {
-  publik:[["Jelajahi project","home"],["Masuk","login"],["Daftar","register"]],
-  mahasiswa:[["Jelajahi","home"],["Project saya","myprojects"],["Submit project","submit"],["Profil saya","profile"]],
-  admin:[["Dashboard admin","admin"],["Antrean moderasi","admin"],["Lihat showcase","home"]],
+  publik:[["Jelajahi","home"],["Masuk","login"],["Daftar","register"]],
+  mahasiswa:[["Jelajahi","home"],["Project saya","myprojects"],["Submit project","submit"],["Profil","profile"]],
+  admin:[["Dashboard","admin"],["Antrean moderasi","admin"]],
 };
 
-const state = { role:"publik", user:null, filter:"Semua", selectedReview:0, pendingName:"" };
+const state = { role:"publik", user:null, filter:"Semua", selectedReview:0, reviewOpen:true, pendingName:"" };
 const $ = (s, r=document) => r.querySelector(s);
 const $$ = (s, r=document) => [...r.querySelectorAll(s)];
 
@@ -106,7 +107,11 @@ function setRole(role, user){
     if (user.avatarUrl) { avatar.src = user.avatarUrl; avatar.hidden = false; } else { avatar.hidden = true; avatar.removeAttribute("src"); }
     $("#mhsGreetingName").textContent = user.name.split(" ")[0];
   }
-  $("#dropdownUser").innerHTML = user ? `<strong>${user.name}</strong><small>${user.roleLabel || ""}</small>` : "";
+  const roleTitle = role === "publik" ? "Publik" : role === "mahasiswa" ? "Mahasiswa" : "Admin";
+  $("#dropdownUser").innerHTML =
+    `<div class="dropdown-head"><strong>${roleTitle}</strong><button type="button" id="menuClose">Tutup</button></div>` +
+    (user ? `<div class="who">${user.name} · ${user.roleLabel || ""}</div>` : "");
+  $("#menuClose")?.addEventListener("click", closeMenu);
   $("#dropdownLinks").innerHTML = MENUS[role].map(([label,view]) =>
     `<a href="#" data-nav="${view}">${label}</a>`).join("") +
     (role !== "publik" ? `<button type="button" id="menuLogout">Keluar</button>` : "");
@@ -218,35 +223,51 @@ function renderStudent(){
     <td><span class="pill-status ${statusClass(s.status)}">${s.status}</span></td>
     <td><button class="link-arrow" data-detail="campusloop">Lihat project →</button></td></tr>`).join("");
 }
+/* Moderasi sesuai komponen Figma (16:5003): baris yang bisa mengembang,
+   status teks biru di baris, panel Tinjau dengan tombol kondisional per status. */
+function reviewNote(s){
+  if (s.status === "Terbit") return "Disetujui. Status pengajuan berubah menjadi Terbit.";
+  if (s.status === "Perlu revisi") return "Revisi diminta. Status pengajuan berubah menjadi Perlu revisi.";
+  return "Periksa kategori, kesesuaian deskripsi, dan akses ke semua tautan.";
+}
+function reviewHTML(s){
+  const canRevisi = s.status === "Menunggu review" || s.status === "Terbit";
+  const canTerbit = s.status === "Menunggu review" || s.status === "Perlu revisi";
+  return `
+    <div class="page-head">
+      <div><h2>Tinjau ${s.project}</h2><p class="desc">${s.desc}</p></div>
+      <div class="review-actions">
+        ${canRevisi ? `<button class="btn btn-ghost" data-mod="revisi">Minta revisi</button>` : ""}
+        ${canTerbit ? `<button class="btn btn-primary" data-mod="terbit">Setujui &amp; terbitkan</button>` : ""}
+      </div>
+    </div>
+    <p class="mod-links">${s.category}  ·  Demo  ·  GitHub  ·  YouTube</p>
+    <p class="mod-note">${reviewNote(s)}</p>`;
+}
 function renderAdmin(){
   $("#adminCount").textContent = `${SUBMISSIONS.length} pengajuan`;
-  $("#adminTable tbody").innerHTML = SUBMISSIONS.map((s,i) => `<tr>
-    <td><strong>${s.project}</strong></td><td>${s.creator}</td><td>${s.date}</td>
-    <td><span class="pill-status ${statusClass(s.status)}">${s.status}</span></td>
-    <td><button class="link-arrow" data-review="${i}">Tinjau →</button></td></tr>`).join("");
-  renderReview(state.selectedReview);
-}
-document.addEventListener("click", e => {
-  const r = e.target.closest("[data-review]"); if (r) { state.selectedReview = +r.dataset.review; renderReview(state.selectedReview); $("#reviewPanel").scrollIntoView({behavior:"smooth"}); }
-});
-function renderReview(i){
-  const s = SUBMISSIONS[i]; if (!s) return;
-  $("#reviewPanel").innerHTML = `
-    <p class="eyebrow">Moderasi</p>
-    <h2>Tinjau ${s.project}</h2><p>${s.desc}</p>
-    <p class="field-note">Periksa kategori, kesesuaian deskripsi, dan akses ke semua tautan.</p>
-    <p><span class="pill-status ${statusClass(s.status)}">${s.status}</span> <small>· ${s.date} · ${s.category}</small></p>
-    <div class="review-actions">
-      <button class="btn btn-ghost" data-mod="revisi">Minta revisi</button>
-      <button class="btn btn-primary" data-mod="terbit">Terbitkan project</button>
-    </div><p class="form-msg" id="reviewMsg" role="status"></p>`;
-  $$("#reviewPanel [data-mod]").forEach(b => b.addEventListener("click", () => {
+  $("#adminTable tbody").innerHTML = SUBMISSIONS.map((s,i) => {
+    const open = state.reviewOpen && state.selectedReview === i;
+    return `<tr>
+      <td><strong>${s.project}</strong></td><td>${s.creator}</td><td>${s.date}</td>
+      <td><span class="status-plain">${s.status}</span></td>
+      <td><button class="review-toggle" data-review="${i}" aria-expanded="${open}">${open ? "Tutup ↑" : "Tinjau →"}</button></td></tr>` +
+      (open ? `<tr><td colspan="5"><div class="moderation-panel" id="reviewPanel">${reviewHTML(s)}</div></td></tr>` : "");
+  }).join("");
+  $$("#adminTable [data-mod]").forEach(b => b.addEventListener("click", () => {
+    const s = SUBMISSIONS[state.selectedReview];
     s.status = b.dataset.mod === "terbit" ? "Terbit" : "Perlu revisi";
-    const msg = b.dataset.mod === "terbit" ? `${s.project} diterbitkan ke showcase.` : `Revisi diminta untuk ${s.project}.`;
     renderAdmin(); renderStudent();
-    const m = $("#reviewMsg"); if (m) { m.className = "form-msg success"; m.textContent = msg; }
   }));
 }
+document.addEventListener("click", e => {
+  const r = e.target.closest("[data-review]"); if (!r) return;
+  const i = +r.dataset.review;
+  if (state.selectedReview === i) state.reviewOpen = !state.reviewOpen;
+  else { state.selectedReview = i; state.reviewOpen = true; }
+  renderAdmin();
+  if (state.reviewOpen) $("#reviewPanel")?.scrollIntoView({behavior:"smooth", block:"nearest"});
+});
 
 /* ---------- Modal konfirmasi keluar ---------- */
 const logoutModal = $("#logoutModal");
