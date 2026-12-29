@@ -59,7 +59,9 @@ p{margin:6px 0}
 .topbar-inner{max-width:1440px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 26px}
 .brand{display:flex;align-items:center;gap:14px;text-decoration:none;color:var(--ink);min-width:0}
 .brand-logo{width:118px;height:auto;flex:none}
-html[data-theme="dark"] .brand-logo{background:#fff;border-radius:6px;padding:2px}
+.logo-dark{display:none}
+html[data-theme="dark"] .logo-dark{display:block}
+html[data-theme="dark"] .logo-light{display:none}
 .brand-divider{width:2px;height:64px;background:var(--blue-bright);transform:skewX(-18deg);flex:none}
 .brand-text{display:flex;flex-direction:column;line-height:1.15}
 .brand-school{font-family:"Reem Kufi",sans-serif;font-weight:600;font-size:15px}
