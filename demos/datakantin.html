@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DataKantin — Demo lokal</title><link rel="stylesheet" href="demo.css">
+<style>:root{--soft:#fff2d9;--accent:#835219;--ink:#835219}</style></head>
+<body><header><strong>DataKantin</strong><a href="../index.html#/">← Kembali ke Showcase</a></header>
+<main><section class="hero"><p style="font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:700">Demo lokal · Showcase Project CSSE</p>
+<h1>DataKantin</h1><p>Dashboard untuk memantau sisa makanan kantin.</p></section>
+<section class="card" style="margin-bottom:18px"><h2>Simulasi porsi kantin</h2><label for="porsi" style="font-size:14px;color:#4a627c">Jumlah porsi diproduksi: <strong id="val">120</strong></label>
+<input id="porsi" type="range" min="40" max="200" value="120" style="width:100%;margin-top:12px">
+<p class="output" id="out">Estimasi sisa: 12 kg</p>
+<script>document.querySelector("#porsi").oninput=e=>{const p=+e.target.value;document.querySelector("#val").textContent=p;document.querySelector("#out").textContent="Estimasi sisa: "+Math.max(0,Math.round((p-105)*0.45))+" kg";};</script></section>
+<h2 style="font-size:20px">Fitur utama</h2><div class="grid"><div class='card'><h2>Input sisa porsi harian</h2><p>Fitur demo DataKantin.</p></div><div class='card'><h2>Grafik tren mingguan</h2><p>Fitur demo DataKantin.</p></div><div class='card'><h2>Rekomendasi porsi produksi</h2><p>Fitur demo DataKantin.</p></div></div>
+</main></body></html>

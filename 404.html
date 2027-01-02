@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Showcase Project — Halaman tidak ditemukan</title>
+<script>
+  /* GitHub Pages serves 404.html for direct deep links. Convert the path to
+     the app's hash route so refresh/back/direct links keep working. */
+  (function () {
+    var path = window.location.pathname;
+    var base = path.indexOf("/Showcase-project-CSSE/") === 0 ? "/Showcase-project-CSSE/" : "/";
+    var rest = path.slice(base.length - 1) || "/";
+    if (!rest.startsWith("/")) rest = "/" + rest;
+    window.location.replace(base + "#" + rest + window.location.search);
+  })();
+</script>
+</head>
+<body>
+<p><a href="./">Buka Showcase Project</a></p>
+</body>
+</html>

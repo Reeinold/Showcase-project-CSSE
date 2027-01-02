@@ -1,68 +1,56 @@
-# Login Google + Database Supabase — panduan teman backend
+# Backend Supabase — Showcase Project CSSE
 
-Status saat ini: frontend **sudah terhubung sebagian** — tombol *Masuk dengan Google*,
-login email/password, sesi, dan pembacaan role dari tabel `profiles` sudah dikodekan
-(`js/auth.js`). Yang belum ada adalah **project Supabase-nya** (belum dibuat) dan
-pengisian `js/config.js`. Urutan pengerjaannya:
+Status: **aktif**. Aplikasi memakai Supabase Auth, Postgres (RLS), dan Storage.
+Konfigurasi ada di `js/config.js` (hanya anon/publishable key — aman di frontend).
 
-## 1. Buat project & jalankan skema
-1. Buat project di [supabase.com](https://supabase.com), catat **Project URL** dan **anon key**
-   (Settings → API).
-2. SQL Editor → jalankan seluruh `supabase/migrations/001_init.sql`
-   (tabel `profiles`, `projects`, `moderation_reviews`, RLS, trigger profil otomatis).
-3. Authentication → Users → Add user (centang *Auto Confirm User*):
-   - `admin@showcase.ac.id` — kata sandi bebas, nanti dijadikan admin (langkah 4)
-   - `demo@showcase.ac.id` — akun mahasiswa test
-4. SQL Editor → jalankan `supabase/seed.sql` (mengangkat admin + mengisi 3 project contoh).
-   Admin **wajib** lewat SQL ini (`update profiles set role='admin' …`) supaya tidak bisa
-   dieskalasi dari frontend.
+## Yang sudah terpasang
 
-## 2. Aktifkan Login Google (Supabase OAuth)
-1. [Google Cloud Console](https://console.cloud.google.com/apis/credentials) → buat
-   **OAuth client ID (Web application)**. Authorized redirect URI:
-   `https://<PROJECT_REF>.supabase.co/auth/v1/callback`
-2. Supabase Dashboard → Authentication → Providers → **Google**: aktifkan, isi
-   *Client ID* dan *Client Secret* dari langkah 1, simpan.
-3. Authentication → URL Configuration → Redirect URLs tambahkan:
-   - `http://localhost:8765/**` (dev lokal; sesuaikan port server kamu)
-   - URL domain production kamu, mis. `https://showcase.example/**`
+- **Auth**: email/password lewat Supabase Auth, sesi dikelola supabase-js.
+  Google OAuth siap dipakai; aktifkan provider lalu set `googleAuthEnabled: true`
+  di `js/config.js`.
+- **Postgres**: tabel `profiles`, `projects`, `moderation_logs`, view
+  `public_profiles`, trigger otomatis (profil baru, guard role/status, audit log).
+- **Storage**: bucket publik `project-images` (maks 5 MB) dan `project-videos`
+  (maks 50 MB), tulis hanya ke folder `auth.uid()` masing-masing user.
+- **RLS**: pemilik + admin saja yang bisa baca data non-terbit; publik hanya
+  membaca project berstatus `Terbit` dan kolom aman di `public_profiles`.
+- **Routing**: hash router (`#/projects/:slug`, `#/my-projects`, `#/admin`, dll.)
+  sehingga refresh, tombol Back, dan deep link berfungsi. `404.html` mengubah
+  path GitHub Pages menjadi hash route.
 
-## 3. Isi konfigurasi frontend
-Di `js/config.js`:
+## Menjalankan dari nol
 
-```js
-window.CSSE_CONFIG = {
-  supabaseUrl: "https://<PROJECT_REF>.supabase.co",
-  supabaseAnonKey: "<anon public key>",   // aman di frontend karena RLS aktif
-  demoAccountsEnabled: false,             // matikan akun demo lokal setelah migrasi
-};
-```
+1. Buat project Supabase (disarankan region `ap-southeast-1`).
+2. Jalankan `supabase/migrations/001_init.sql`, lalu `002_fix_rls.sql` dan
+   `003_remove_drive.sql` (idempoten), lalu `supabase/seed.sql` di SQL Editor.
+3. Isi `supabaseUrl` dan `supabaseAnonKey` di `js/config.js` (Settings → API).
+4. Opsional Google login: buat OAuth Client di Google Cloud Console dengan
+   redirect URI `https://<PROJECT_REF>.supabase.co/auth/v1/callback`, aktifkan
+   provider Google di Supabase Auth, tambahkan URL situs ke Redirect URLs, lalu
+   set `googleAuthEnabled: true`.
 
-**Jangan pernah** menaruh `service_role` key di frontend — key itu hanya untuk
-server/script backend terpisah.
+## Akun test (dibuat oleh seed)
 
-## 4. Mode lokal/demo (berjalan sekarang, sebelum Supabase ada)
-Selama `supabaseUrl` kosong, website memakai akun test lokal agar bisa dites:
+| Peran | Email | Kata sandi |
+|---|---|---|
+| Admin / Moderator | `admin@showcase.ac.id` | `Admin#CSSE26` |
+| Mahasiswa demo (Nadia Putri) | `demo@showcase.ac.id` | `Demo#CSSE26` |
+| Mahasiswa contoh lain | `rafi@`, `maya@`, `bima@`, `sinta@showcase.ac.id` | `Demo#CSSE26` |
 
-| Peran | Email | Kata sandi | Masuk ke |
-|---|---|---|---|
-| Admin (Moderator) | `admin@showcase.ac.id` | `Admin#CSSE26` | Dashboard admin |
-| Mahasiswa demo (Nadia Putri) | `demo@showcase.ac.id` | `Demo#CSSE26` | Project saya |
+Semua akun adalah user Supabase Auth sungguhan dengan email terkonfirmasi.
+Registrasi baru lewat form memakai `supabase.auth.signUp`; bila konfirmasi email
+aktif, pengguna diminta cek inbox sebelum masuk. Lupa kata sandi memakai
+`resetPasswordForEmail` (email dikirim oleh Supabase).
 
-Kotak **Akun test** di halaman login punya tombol sekali-klik untuk keduanya.
-Registrasi dari form juga membuat akun lokal (tersimpan sebagai hash SHA-256 di
-`localStorage`, bukan database asli) dan langsung bisa dipakai latihan sampai
-langkah 1–3 selesai. Setelah migrasi Supabase, set `demoAccountsEnabled: false`
-agar akun demo lokal tidak bisa dipakai lagi.
+## Aturan bisnis penting
 
-## 5. Yang perlu disambungkan backend setelah database hidup
-- Ganti `PROJECTS` & `SUBMISSIONS` dummy di `js/app.js` dengan query
-  `supabase.from('projects').select(...)` (filter `status='Terbit'` untuk galeri publik).
-- Submit project → `insert` ke `projects` (RLS sudah mengunci status awal
-  `Menunggu review`); aksi admin → `update status` + catat `moderation_reviews`.
-- Halaman verifikasi → `update profiles` (`nim, umur, angkatan, semester, verified_at`).
-- Upload gambar → bucket `project-images` (sudah dibuat di migrasi).
-
-Login Google yang berhasil akan mengembalikan user dengan `provider: "google"`,
-avatar dari profil Google, dan role dari `profiles.role` — alur ini sudah ditangani
-`onAuthStateChange` di `js/auth.js`, tidak perlu kode tambahan di halaman.
+- Mahasiswa tidak bisa menerbitkan project sendiri; trigger `guard_project_write`
+  memaksa status `Menunggu review` saat insert/edit dan mengosongkan kepemilikan.
+- Edit project oleh pemilik otomatis mengembalikan status ke `Menunggu review`.
+- Admin meminta revisi dari halaman detail project lewat dialog alasan wajib;
+  alasannya tampil di Project saya dan halaman detail pemilik.
+- Media project hanya lewat Supabase Storage (thumbnail, screenshot, video
+  langsung) atau tautan YouTube untuk video. Tidak ada dukungan Google Drive.
+- Setiap perubahan status oleh admin (Terbit / Perlu revisi) dan penghapusan
+  project tercatat di `moderation_logs` lewat trigger.
+- Kolom `is_featured` sudah dihapus; tidak ada badge "Unggulan".
