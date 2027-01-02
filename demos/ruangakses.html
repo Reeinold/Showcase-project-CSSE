@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RuangAkses — Demo lokal</title><link rel="stylesheet" href="demo.css">
+<style>:root{--soft:#e6f5ed;--accent:#276750;--ink:#276750}</style></head>
+<body><header><strong>RuangAkses</strong><a href="../index.html#/">← Kembali ke Showcase</a></header>
+<main><section class="hero"><p style="font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:700">Demo lokal · Showcase Project CSSE</p>
+<h1>RuangAkses</h1><p>Panduan rute dan fasilitas kampus yang aksesibel.</p></section>
+<section class="card" style="margin-bottom:18px"><h2>Cek rute aksesibel</h2><select id="dest" style="padding:12px;border-radius:10px;border:2px solid var(--accent);width:100%;font:inherit"><option>Gedung A → Perpustakaan</option><option>Gedung B → Kantin</option><option>Gedung C → Auditorium</option></select>
+<p class="output" id="out">Pilih tujuan.</p>
+<script>document.querySelector("#dest").onchange=e=>{document.querySelector("#out").textContent="Rute tersedia: lift Gedung A → jembatan ramp → "+e.target.value.split("→ ")[1]+" (4 menit)";};</script></section>
+<h2 style="font-size:20px">Fitur utama</h2><div class="grid"><div class='card'><h2>Rute ramah kursi roda</h2><p>Fitur demo RuangAkses.</p></div><div class='card'><h2>Info lift dan ramp</h2><p>Fitur demo RuangAkses.</p></div><div class='card'><h2>Lapor fasilitas rusak</h2><p>Fitur demo RuangAkses.</p></div></div>
+</main></body></html>

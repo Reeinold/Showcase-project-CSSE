@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LostInCampus — Demo lokal</title><link rel="stylesheet" href="demo.css">
+<style>:root{--soft:#ebe8ff;--accent:#433894;--ink:#433894}</style></head>
+<body><header><strong>LostInCampus</strong><a href="../index.html#/">← Kembali ke Showcase</a></header>
+<main><section class="hero"><p style="font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:700">Demo lokal · Showcase Project CSSE</p>
+<h1>LostInCampus</h1><p>Game edukasi 2D menjelajahi gedung kampus.</p></section>
+<section class="card" style="margin-bottom:18px"><h2>Teka-teki cepat</h2><p>Struktur data paling tepat untuk antrean adalah…</p><div class="button-row" id="q">
+<button data-a="Stack">Stack</button><button data-a="Queue">Queue</button><button data-a="Tree">Tree</button></div><p class="output" id="out">Pilih jawaban.</p>
+<script>document.querySelectorAll("#q button").forEach(b=>b.onclick=()=>{document.querySelectorAll("#q button").forEach(x=>x.classList.toggle("active",x===b));document.querySelector("#out").textContent=b.dataset.a==="Queue"?"Benar! +150 poin":"Belum tepat, coba lagi.";});</script></section>
+<h2 style="font-size:20px">Fitur utama</h2><div class="grid"><div class='card'><h2>3 gedung kampus</h2><p>Fitur demo LostInCampus.</p></div><div class='card'><h2>Teka-teki mata kuliah dasar</h2><p>Fitur demo LostInCampus.</p></div><div class='card'><h2>Skor dan pencapaian</h2><p>Fitur demo LostInCampus.</p></div></div>
+</main></body></html>

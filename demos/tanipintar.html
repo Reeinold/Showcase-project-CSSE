@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TaniPintar — Demo lokal</title><link rel="stylesheet" href="demo.css">
+<style>:root{--soft:#e2f7d9;--accent:#2e5e1e;--ink:#2e5e1e}</style></head>
+<body><header><strong>TaniPintar</strong><a href="../index.html#/">← Kembali ke Showcase</a></header>
+<main><section class="hero"><p style="font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:700">Demo lokal · Showcase Project CSSE</p>
+<h1>TaniPintar</h1><p>Simulasi pertanian edukatif dengan cuaca dinamis.</p></section>
+<section class="card" style="margin-bottom:18px"><h2>Siram kebun virtual</h2><div class="bar"><span id="bar"></span></div><p class="output" id="out">Kelembapan tanah: 20%</p>
+<button id="water" style="margin-top:12px">Siram kebun</button>
+<script>let w=20;const bar=document.querySelector("#bar");function draw(){bar.style.width=w+"%";document.querySelector("#out").textContent="Kelembapan tanah: "+w+"%"+(w>=100?" · siap panen!":"");}draw();document.querySelector("#water").onclick=()=>{w=Math.min(100,w+20);draw();};</script></section>
+<h2 style="font-size:20px">Fitur utama</h2><div class="grid"><div class='card'><h2>Musim dan cuaca dinamis</h2><p>Fitur demo TaniPintar.</p></div><div class='card'><h2>Misi keberlanjutan pangan</h2><p>Fitur demo TaniPintar.</p></div><div class='card'><h2>Inventaris bibit dan alat</h2><p>Fitur demo TaniPintar.</p></div></div>
+</main></body></html>

@@ -1,154 +1,174 @@
-/* Autentikasi Showcase Project-CSSE
-   Dua mode:
-   1. Lokal/demo (default, sebelum Supabase dibuat teman):
-      akun admin & demo terverifikasi dari hash SHA-256 di bawah,
-      akun hasil registrasi disimpan di localStorage (csse-local-users).
-   2. Supabase (setelah js/config.js diisi):
-      email/password + Google OAuth lewat supabase-js, peran dibaca dari
-      tabel `profiles` (lihat supabase/migrations/001_init.sql).
-   Sesi tersimpan di localStorage `csse-session` untuk kedua mode. */
+/* Autentikasi Showcase Project-CSSE — Supabase Auth.
+   Semua akun, sesi, dan profil memakai Supabase (email/password + opsional Google).
+   Tidak ada akun lokal/localStorage. */
 "use strict";
 
 (function () {
   const CFG = window.CSSE_CONFIG || {};
-  const SESSION_KEY = "csse-session";
-  const USERS_KEY = "csse-local-users";
-  const supabaseConfigured = Boolean(CFG.supabaseUrl && CFG.supabaseAnonKey);
+  const configured = Boolean(CFG.supabaseUrl && CFG.supabaseAnonKey);
+  let client = null;
 
-  async function sha256(text) {
-    const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
-    return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
+  function baseUrl() {
+    return window.location.origin + window.location.pathname.replace(/[^/]*$/, "");
   }
 
-  /* passwordHash = SHA-256(plaintext). Plaintext HANYA muncul di kotak
-     "Akun test" pada halaman login & docs/AUTH-SUPABASE.md (mode demo). */
-  const SEEDED_ACCOUNTS = CFG.demoAccountsEnabled === false ? [] : [
-    { email: "admin@showcase.ac.id", name: "Admin Showcase", role: "admin", roleLabel: "Moderator",
-      passwordHash: "039b017203f610c9952f09b6bb4da5ea3f43601c417b9985ca5dd77de8524d3f" /* Admin#CSSE26 */ },
-    { email: "demo@showcase.ac.id", name: "Nadia Putri", role: "mahasiswa", roleLabel: "Mahasiswa",
-      passwordHash: "d9c43eda457b3101f1d467b27f7d02a12808be2fcd19553c14b8e411d97b6371" /* Demo#CSSE26 */ },
-  ];
-
-  const normalizeEmail = e => String(e || "").trim().toLowerCase();
-
-  function loadLocalUsers() {
-    try { return JSON.parse(localStorage.getItem(USERS_KEY)) || []; } catch (e) { return []; }
-  }
-  function saveLocalUsers(users) {
-    try { localStorage.setItem(USERS_KEY, JSON.stringify(users)); } catch (e) {}
-  }
-  function findLocalUser(email) {
-    email = normalizeEmail(email);
-    return SEEDED_ACCOUNTS.find(u => u.email === email) || loadLocalUsers().find(u => u.email === email) || null;
-  }
-
-  function saveSession(user) {
-    const session = { email: user.email, name: user.name, role: user.role, roleLabel: user.roleLabel,
-      provider: user.provider || "local", avatarUrl: user.avatarUrl || "", at: Date.now() };
-    try { localStorage.setItem(SESSION_KEY, JSON.stringify(session)); } catch (e) {}
-    return session;
-  }
-  function restoreSession() {
-    try {
-      const s = JSON.parse(localStorage.getItem(SESSION_KEY));
-      if (!s || !s.email) return null;
-      /* Sesi demo dari akun yang sudah dimatikan (demoAccountsEnabled:false)
-         tidak lagi dianggap masuk kecuali berasal dari Supabase/Google. */
-      if (s.provider === "local" && CFG.demoAccountsEnabled === false) return null;
-      return s;
-    } catch (e) { return null; }
-  }
-  function clearSession() { try { localStorage.removeItem(SESSION_KEY); } catch (e) {} }
-
-  async function verifyLocal(email, password) {
-    if (!window.isSecureContext || !crypto?.subtle) {
-      return { ok: false, error: "Login demo butuh konteks aman — buka lewat http://localhost atau https." };
+  function getClient() {
+    if (!configured || !window.supabase) return null;
+    if (!client) {
+      client = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseAnonKey, {
+        auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
+      });
     }
-    const user = findLocalUser(email);
-    if (!user) return { ok: false, error: "Akun tidak ditemukan. Daftar dulu atau pakai akun demo di bawah." };
-    const hash = await sha256(password);
-    if (hash !== user.passwordHash) return { ok: false, error: "Kata sandi salah." };
-    const sessionUser = { email: user.email, name: user.name, role: user.role, roleLabel: user.roleLabel, provider: "local" };
-    return { ok: true, user: saveSession(sessionUser) };
+    return client;
   }
 
-  async function registerLocal(name, email, password) {
-    email = normalizeEmail(email);
-    if (findLocalUser(email)) return { ok: false, error: "Email sudah terdaftar. Silakan masuk." };
-    const users = loadLocalUsers();
-    users.push({ email, name, role: "mahasiswa", roleLabel: "Mahasiswa", passwordHash: await sha256(password) });
-    saveLocalUsers(users);
-    return { ok: true };
+  function translateAuthError(message) {
+    const m = String(message || "");
+    if (/invalid login credentials/i.test(m)) return "Email atau kata sandi salah.";
+    if (/email not confirmed/i.test(m)) return "Email belum dikonfirmasi. Cek inbox email kampus lalu klik tautan verifikasi.";
+    if (/user already registered/i.test(m)) return "Email sudah terdaftar. Silakan masuk.";
+    if (/password should be at least/i.test(m)) return "Kata sandi minimal 6 karakter.";
+    if (/rate limit|too many requests/i.test(m)) return "Terlalu banyak percobaan. Coba lagi beberapa saat.";
+    if (/provider is not enabled/i.test(m)) return "Login Google belum dikonfigurasi di Supabase Auth.";
+    return m || "Terjadi kesalahan autentikasi.";
   }
 
-  /* ---------- Supabase (email/password + Google OAuth) ---------- */
-  let supabaseClient = null;
-  function getSupabase() {
-    if (!supabaseConfigured || !window.supabase) return null;
-    if (!supabaseClient) {
-      supabaseClient = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseAnonKey);
-    }
-    return supabaseClient;
-  }
-
-  async function signInWithGoogle() {
-    const sb = getSupabase();
-    if (!sb) {
-      return { ok: false, notConfigured: true,
-        error: "Login Google belum aktif: isi supabaseUrl & supabaseAnonKey di js/config.js dan aktifkan provider Google di Supabase Auth (panduan: docs/AUTH-SUPABASE.md)." };
-    }
-    const { error } = await sb.auth.signInWithOAuth({
-      provider: "google",
-      options: { redirectTo: window.location.origin + window.location.pathname },
-    });
-    return error ? { ok: false, error: error.message } : { ok: true };
-  }
-
-  async function signInWithSupabase(email, password) {
-    const sb = getSupabase();
-    if (!sb) return null; // pemanggil fallback ke mode lokal
-    const { data, error } = await sb.auth.signInWithPassword({ email: normalizeEmail(email), password });
-    if (error) return { ok: false, error: error.message };
-    const user = await resolveSupabaseUser(sb, data.user);
-    return { ok: true, user: saveSession(user) };
-  }
-
-  /* Peran selalu dari tabel profiles.role — bukan dari email/metadata klien. */
-  async function resolveSupabaseUser(sb, authUser) {
+  async function resolveUser(sb, authUser) {
     const meta = authUser.user_metadata || {};
     let profile = null;
-    const { data } = await sb.from("profiles").select("full_name, role, avatar_url").eq("id", authUser.id).single();
+    const { data } = await sb
+      .from("profiles")
+      .select("id,email,full_name,avatar_url,role,nim,angkatan,program_study,verified_at,created_at")
+      .eq("id", authUser.id)
+      .maybeSingle();
     profile = data;
     const role = profile?.role === "admin" ? "admin" : "mahasiswa";
     return {
-      email: authUser.email,
+      id: authUser.id,
+      email: profile?.email || authUser.email,
       name: profile?.full_name || meta.full_name || meta.name || authUser.email,
-      role, roleLabel: role === "admin" ? "Moderator" : "Mahasiswa",
-      provider: (authUser.app_metadata?.provider) || "email",
+      role,
+      roleLabel: role === "admin" ? "Moderator" : "Mahasiswa",
+      provider: authUser.app_metadata?.provider || "email",
       avatarUrl: profile?.avatar_url || meta.avatar_url || "",
+      nim: profile?.nim || "",
+      angkatan: profile?.angkatan || null,
+      programStudy: profile?.program_study || "Software Engineering",
+      verifiedAt: profile?.verified_at || null,
+      createdAt: profile?.created_at || authUser.created_at || null,
     };
   }
 
-  function onSupabaseSession(callback) {
-    const sb = getSupabase();
-    if (!sb) return;
-    sb.auth.onAuthStateChange(async (_event, session) => {
-      if (!session?.user) return;
-      const user = saveSession(await resolveSupabaseUser(sb, session.user));
-      callback(user);
+  async function signIn(email, password) {
+    const sb = getClient();
+    if (!sb) return { ok: false, error: "Supabase belum dikonfigurasi di js/config.js." };
+    const { data, error } = await sb.auth.signInWithPassword({
+      email: String(email || "").trim().toLowerCase(),
+      password,
     });
+    if (error) return { ok: false, error: translateAuthError(error.message) };
+    return { ok: true, user: await resolveUser(sb, data.user) };
+  }
+
+  async function signUp(fullName, email, password) {
+    const sb = getClient();
+    if (!sb) return { ok: false, error: "Supabase belum dikonfigurasi di js/config.js." };
+    const { data, error } = await sb.auth.signUp({
+      email: String(email || "").trim().toLowerCase(),
+      password,
+      options: {
+        data: { full_name: fullName },
+        emailRedirectTo: baseUrl(),
+      },
+    });
+    if (error) return { ok: false, error: translateAuthError(error.message) };
+    if (!data.session) return { ok: true, needsEmail: true };
+    return { ok: true, needsEmail: false, user: await resolveUser(sb, data.user) };
+  }
+
+  async function signInWithGoogle() {
+    const sb = getClient();
+    if (!sb || CFG.googleAuthEnabled === false) {
+      return { ok: false, error: "Login Google belum dikonfigurasi. Gunakan email & kata sandi." };
+    }
+    const { error } = await sb.auth.signInWithOAuth({
+      provider: "google",
+      options: { redirectTo: baseUrl() },
+    });
+    return error ? { ok: false, error: translateAuthError(error.message) } : { ok: true };
+  }
+
+  async function resetPassword(email) {
+    const sb = getClient();
+    if (!sb) return { ok: false, error: "Supabase belum dikonfigurasi di js/config.js." };
+    const { error } = await sb.auth.resetPasswordForEmail(String(email || "").trim().toLowerCase(), {
+      redirectTo: baseUrl() + "?reset=1",
+    });
+    if (error) return { ok: false, error: translateAuthError(error.message) };
+    return { ok: true };
+  }
+
+  async function updatePassword(password) {
+    const sb = getClient();
+    if (!sb) return { ok: false, error: "Supabase belum dikonfigurasi di js/config.js." };
+    const { error } = await sb.auth.updateUser({ password });
+    if (error) return { ok: false, error: translateAuthError(error.message) };
+    return { ok: true };
+  }
+
+  async function updateProfile(userId, patch) {
+    const sb = getClient();
+    if (!sb) return { ok: false, error: "Supabase belum dikonfigurasi di js/config.js." };
+    const { data, error } = await sb
+      .from("profiles")
+      .update(patch)
+      .eq("id", userId)
+      .select("id,email,full_name,avatar_url,role,nim,angkatan,program_study,verified_at,created_at")
+      .single();
+    if (error) return { ok: false, error: error.message };
+    const authUser = (await sb.auth.getUser()).data.user;
+    return { ok: true, user: await resolveUser(sb, authUser), profile: data };
+  }
+
+  async function restoreSession() {
+    const sb = getClient();
+    if (!sb) return null;
+    const { data, error } = await sb.auth.getSession();
+    if (error || !data.session?.user) return null;
+    return resolveUser(sb, data.session.user);
   }
 
   async function signOut() {
-    clearSession();
-    const sb = getSupabase();
-    if (sb) { try { await sb.auth.signOut(); } catch (e) {} }
+    const sb = getClient();
+    if (!sb) return;
+    try { await sb.auth.signOut(); } catch (e) {}
+  }
+
+  function onAuthStateChange(callback) {
+    const sb = getClient();
+    if (!sb) return;
+    sb.auth.onAuthStateChange((event, session) => {
+      if (event === "SIGNED_OUT" || !session?.user) return;
+      setTimeout(async () => {
+        try { callback(await resolveUser(sb, session.user), event); } catch (e) {}
+      }, 0);
+    });
   }
 
   window.CSSEAuth = {
-    seededAccounts: SEEDED_ACCOUNTS,
-    supabaseConfigured,
-    sha256, verifyLocal, registerLocal, signInWithGoogle, signInWithSupabase,
-    onSupabaseSession, restoreSession, signOut,
+    configured,
+    googleEnabled: Boolean(configured && CFG.googleAuthEnabled),
+    demoAccountsEnabled: CFG.demoAccountsEnabled !== false,
+    baseUrl,
+    getClient,
+    signIn,
+    signUp,
+    signInWithGoogle,
+    resetPassword,
+    updatePassword,
+    updateProfile,
+    restoreSession,
+    signOut,
+    onAuthStateChange,
   };
 })();

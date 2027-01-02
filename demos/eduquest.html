@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EduQuest — Demo lokal</title><link rel="stylesheet" href="demo.css">
+<style>:root{--soft:#ffe7f0;--accent:#db2777;--ink:#8c204a}</style></head>
+<body><header><strong>EduQuest</strong><a href="../index.html#/">← Kembali ke Showcase</a></header>
+<main><section class="hero"><p style="font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:700">Demo lokal · Showcase Project CSSE</p>
+<h1>EduQuest</h1><p>Platform kuis interaktif berbasis gamifikasi.</p></section>
+<section class="card" style="margin-bottom:18px"><h2>Kuis singkat: kompleksitas binary search</h2><div class="button-row" id="q">
+<button data-a="O(n)">O(n)</button><button data-a="O(log n)">O(log n)</button><button data-a="O(n²)">O(n²)</button></div><p class="output" id="out">Pilih jawaban.</p>
+<script>document.querySelectorAll("#q button").forEach(b=>b.onclick=()=>{document.querySelectorAll("#q button").forEach(x=>x.classList.toggle("active",x===b));document.querySelector("#out").textContent=(b.dataset.a==="O(log n)")?"Tepat! +200 poin":"Kurang tepat, ingat pembagian ruang pencarian.";});</script></section>
+<h2 style="font-size:20px">Fitur utama</h2><div class="grid"><div class='card'><h2>Bank soal algoritma</h2><p>Fitur demo EduQuest.</p></div><div class='card'><h2>Papan skor kelas</h2><p>Fitur demo EduQuest.</p></div><div class='card'><h2>Level dan lencana</h2><p>Fitur demo EduQuest.</p></div></div>
+</main></body></html>

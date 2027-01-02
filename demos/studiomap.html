@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>StudioMap — Demo lokal</title><link rel="stylesheet" href="demo.css">
+<style>:root{--soft:#fcf0de;--accent:#ea580c;--ink:#7c3f12}</style></head>
+<body><header><strong>StudioMap</strong><a href="../index.html#/">← Kembali ke Showcase</a></header>
+<main><section class="hero"><p style="font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:700">Demo lokal · Showcase Project CSSE</p>
+<h1>StudioMap</h1><p>Peta ruang studio dan akses fasilitas kampus.</p></section>
+<section class="card" style="margin-bottom:18px"><h2>Cari studio terdekat</h2><div class="button-row" id="st">
+<button data-s="Studio Desain A">Desain A</button><button data-s="Studio Animasi B">Animasi B</button><button data-s="Studio Foto C">Foto C</button></div>
+<p class="output" id="out">Pilih studio untuk melihat rute.</p>
+<script>document.querySelectorAll("#st button").forEach(b=>b.onclick=()=>{document.querySelectorAll("#st button").forEach(x=>x.classList.toggle("active",x===b));document.querySelector("#out").textContent="Rute ke "+b.dataset.s+": lantai 3, lift B, 2 menit jalan kaki.";});</script></section>
+<h2 style="font-size:20px">Fitur utama</h2><div class="grid"><div class='card'><h2>Peta ruang studio</h2><p>Fitur demo StudioMap.</p></div><div class='card'><h2>Rute tercepat</h2><p>Fitur demo StudioMap.</p></div><div class='card'><h2>Info peralatan studio</h2><p>Fitur demo StudioMap.</p></div></div>
+</main></body></html>

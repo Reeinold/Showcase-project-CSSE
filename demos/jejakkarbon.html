@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JejakKarbon — Demo lokal</title><link rel="stylesheet" href="demo.css">
+<style>:root{--soft:#dcf7f4;--accent:#0d9488;--ink:#115e59}</style></head>
+<body><header><strong>JejakKarbon</strong><a href="../index.html#/">← Kembali ke Showcase</a></header>
+<main><section class="hero"><p style="font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:700">Demo lokal · Showcase Project CSSE</p>
+<h1>JejakKarbon</h1><p>Kalkulator jejak karbon harian untuk mahasiswa.</p></section>
+<section class="card" style="margin-bottom:18px"><h2>Hitung jejak perjalanan</h2><select id="mode" style="padding:12px;border-radius:10px;border:2px solid var(--accent);width:100%;font:inherit"><option value="0.2">Jalan kaki</option><option value="1.4">Angkutan umum</option><option value="2.6">Motor</option><option value="4.2">Mobil pribadi</option></select>
+<p class="output" id="out">Emisi 5 km: 1,0 kg CO₂</p>
+<script>function hitung(){const f=+document.querySelector("#mode").value;document.querySelector("#out").textContent="Emisi 5 km: "+(f*5/10).toFixed(1).replace(".",",")+" kg CO₂";}document.querySelector("#mode").onchange=hitung;hitung();</script></section>
+<h2 style="font-size:20px">Fitur utama</h2><div class="grid"><div class='card'><h2>Hitung emisi perjalanan</h2><p>Fitur demo JejakKarbon.</p></div><div class='card'><h2>Tantangan mingguan</h2><p>Fitur demo JejakKarbon.</p></div><div class='card'><h2>Laporan pengurangan emisi</h2><p>Fitur demo JejakKarbon.</p></div></div>
+</main></body></html>
